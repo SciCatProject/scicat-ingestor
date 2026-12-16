@@ -20,8 +20,7 @@ variables:
     source: NXS
     value_type: string
     unit: ''
-    path: /entry/proposal_identifier
-    fallback_path: /entry/experiment_identifier
+    path: /entry/experiment_identifier
   pi_firstname:
     source: SC
     value_type: string

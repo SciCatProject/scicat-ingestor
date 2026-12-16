@@ -31,7 +31,6 @@ from scicat_configuration import (
 )
 from scicat_kafka import build_consumer, run_start_messages
 from scicat_logging import build_logger
-from scicat_metadata import SampleAttachmentConfig
 from scicat_nexus_helper import open_h5file
 from system_helpers import handle_daemon_loop_exceptions
 
@@ -136,15 +135,9 @@ def child_ingestor(
             accepted_exceptions=(OSError, BlockingIOError, FileNotFoundError),
         ) as nexus_file:
             sample_name = nexus_file['/entry/sample/name'][...].item().decode("utf-8")
-            proposal_id = SampleAttachmentConfig().read_proposal_id(
-                file=nexus_file, logger=logger
+            proposal_id = (
+                nexus_file['/entry/experiment_identifier'][...].item().decode("utf-8")
             )
-            if proposal_id is None:
-                logger.error(
-                    "No proposal ID in %s. Skipping sample ingestion.",
-                    nexus_file_path,
-                )
-                return
             logger.info("Sample name: %s, in Proposal: %s", sample_name, proposal_id)
             if not check_sample(
                 config=config.scicat,

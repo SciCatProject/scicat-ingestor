@@ -153,7 +153,12 @@ def read_proposal_id(
     file: h5py.File,
     logger: logging.Logger | None = None,
 ) -> str | None:
-    return sample_attch_config.read_proposal_id(file=file, logger=logger)
+    try:
+        return file[sample_attch_config.proposal_id_path][...].item().decode("utf-8")
+    except Exception as err:
+        if logger:
+            logger.warning("Could not find proposal ID with error: %.2000s", err)
+    return None
 
 
 def maybe_sample_dataset_pid(

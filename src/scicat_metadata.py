@@ -112,11 +112,6 @@ class VariableConfigNexusFile(MetadataVariableConfig):
     """Metadata variable that is extracted from the nexus file."""
 
     path: str
-    fallback_path: str | None = None
-    """Path to read instead when ``path`` is not in the nexus file.
-
-    Useful when a field is renamed and older files still use the old name.
-    """
 
 
 @dataclass(kw_only=True)
@@ -192,15 +187,8 @@ class SampleAttachmentConfig:
         },
     )
     proposal_id_path: str = field(
-        default="/entry/proposal_identifier",
-        metadata={"description": "Path to the proposal id encoded in the nexus file."},
-    )
-    proposal_id_fallback_path: str | None = field(
         default="/entry/experiment_identifier",
-        metadata={
-            "description": "Path to the proposal id if `proposal_id_path` "
-            "is not in the nexus file. Older ESS files only have this one."
-        },
+        metadata={"description": "Path to the proposal id encoded in the nexus file."},
     )
 
     def read_sample_name(
@@ -216,11 +204,8 @@ class SampleAttachmentConfig:
     def read_proposal_id(
         self, *, file: h5py.File, logger: logging.Logger | None = None
     ) -> str | None:
-        path = self.proposal_id_path
-        if path not in file and self.proposal_id_fallback_path is not None:
-            path = self.proposal_id_fallback_path
         try:
-            return file[path][...].item().decode("utf-8")
+            return file[self.proposal_id_path][...].item().decode("utf-8")
         except Exception as err:
             if logger:
                 logger.warning("Could not find proposal ID with error: %.2000s", err)
