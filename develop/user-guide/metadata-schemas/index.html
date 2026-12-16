@@ -1156,6 +1156,18 @@ Here is more detailed description how to define variables from each <code>source
 },
 </code></pre></div>
 The variable <em><code>job_id</code></em> is parsed as a <code>string</code> from the nexus file at <em><code>/entry/entry_identifier_uuid</code></em>.</p>
+<p>Optionally, a <em><code>fallback_path</code></em> can be set. It is read instead of <em><code>path</code></em> when <em><code>path</code></em> is not in the nexus file.
+This is useful when a field is renamed and older files still use the old name.</p>
+<p>Example:
+<div class="highlight"><pre><span></span><code>"proposal_id": {
+    "source": "NXS",
+    "path": "/entry/proposal_identifier",
+    "fallback_path": "/entry/experiment_identifier",
+    "value_type": "string"
+},
+</code></pre></div>
+The variable <em><code>proposal_id</code></em> is read from <em><code>/entry/proposal_identifier</code></em>,
+or from <em><code>/entry/experiment_identifier</code></em> in files that do not have it.</p>
 <h5 id="value">VALUE</h5>
 <p>A variable value is directly defined in the definition itself. <br/></p>
 <p>Syntax:
