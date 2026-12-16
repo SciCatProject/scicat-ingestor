@@ -302,12 +302,16 @@ def _retrieve_values_from_file(
         value = [_retrieve_as_string(h5file, p) for p in paths]
         unit = None  # No unit retrieval for a value from a selector
     else:
-        if _vt == "string":
-            value = _retrieve_as_string(h5file, variable_recipe.path)
-        else:
-            value = h5file[variable_recipe.path][...]
+        path = variable_recipe.path
+        if path not in h5file and variable_recipe.fallback_path is not None:
+            path = variable_recipe.fallback_path
 
-        unit = _retrieve_unit(h5file, variable_recipe.path)
+        if _vt == "string":
+            value = _retrieve_as_string(h5file, path)
+        else:
+            value = h5file[path][...]
+
+        unit = _retrieve_unit(h5file, path)
 
     if unit is None:
         # Overwrite hardcoded unit with variable configuration unit

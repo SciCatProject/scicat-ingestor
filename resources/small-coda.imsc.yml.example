@@ -14,7 +14,8 @@ variables:
     value_type: string
   proposal_id:
     source: NXS
-    path: /entry/experiment_identifier
+    path: /entry/proposal_identifier
+    fallback_path: /entry/experiment_identifier
     value_type: string
   pi_firstname:
     source: SC

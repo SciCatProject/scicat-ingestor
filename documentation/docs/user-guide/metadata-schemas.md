@@ -247,6 +247,21 @@ Example:
 ```
 The variable *`job_id`* is parsed as a `string` from the nexus file at *`/entry/entry_identifier_uuid`*.
 
+Optionally, a *`fallback_path`* can be set. It is read instead of *`path`* when *`path`* is not in the nexus file.
+This is useful when a field is renamed and older files still use the old name.
+
+Example:
+```
+"proposal_id": {
+    "source": "NXS",
+    "path": "/entry/proposal_identifier",
+    "fallback_path": "/entry/experiment_identifier",
+    "value_type": "string"
+},
+```
+The variable *`proposal_id`* is read from *`/entry/proposal_identifier`*,
+or from *`/entry/experiment_identifier`* in files that do not have it.
+
 ##### VALUE
 
 A variable value is directly defined in the definition itself. <br>

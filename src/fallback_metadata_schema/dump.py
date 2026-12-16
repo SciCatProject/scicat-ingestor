@@ -28,7 +28,8 @@ _FallBackSchema = MetadataSchema(
         'proposal_id': VariableConfigNexusFile(
             source='NXS',
             value_type='string',
-            path='/entry/experiment_identifier',
+            path='/entry/proposal_identifier',
+            fallback_path='/entry/experiment_identifier',
         ),
         'pi_firstname': VariableConfigScicat(
             source='SC',
