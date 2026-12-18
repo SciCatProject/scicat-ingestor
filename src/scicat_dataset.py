@@ -486,7 +486,7 @@ class ScicatDataset:
     contactEmail: str
     creationTime: str
     type: str = "raw"
-    sampleId: str | list[str] | None = None
+    sampleIds: list[str] | None = None
     techniques: list[TechniqueDesc] = field(default_factory=list)
     instrumentIds: list[str] = field(default_factory=list)
     proposalIds: list[str] = field(default_factory=list)
@@ -980,18 +980,14 @@ def create_scicat_dataset_instance(
     )
     scicat_dataset.patch(config=config, logger=logger)
 
-    sample_dataset_pid_list = sample_dataset_pid_list
-    if sample_dataset_pid_list:
-        # Check if there is an existing sampelId list (high level schema)
-        # and merge them with the specified sample_pid_list (argument)
-        if isinstance(scicat_dataset.sampleId, list):
-            existing = scicat_dataset.sampleId
-        elif isinstance(scicat_dataset.sampleId, str):
-            existing = [scicat_dataset.sampleId]
-        else:
-            existing = []
-
-        scicat_dataset.sampleId = list(set(existing) | set(sample_dataset_pid_list))
+    # The metadata schema can define a single sample ID or a list of them,
+    # but scicat only accepts a list.
+    schema_sample_ids = scicat_dataset.sampleIds or []
+    if isinstance(schema_sample_ids, str):
+        schema_sample_ids = [schema_sample_ids]
+    # Merge them with the sample PIDs passed as an argument, without duplicates.
+    sample_ids = list(dict.fromkeys([*schema_sample_ids, *sample_dataset_pid_list]))
+    scicat_dataset.sampleIds = sample_ids or None
 
     logger.info("Dataset instance is created successfully. %s", scicat_dataset)
     return scicat_dataset
