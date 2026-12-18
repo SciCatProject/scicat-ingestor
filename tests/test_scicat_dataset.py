@@ -10,6 +10,7 @@ from scicat_dataset import (
     convert_to_type,
     create_scicat_dataset_instance,
     extract_variables_values,
+    scicat_dataset_to_dict,
 )
 from scicat_metadata import (
     MetadataItemConfig,
@@ -194,8 +195,8 @@ def test_create_scicat_dataset_instance_with_sample_pid_list(
     # Should not fail anything
     assert not fake_logger._warning_list
     # Check some of the fields
-    assert isinstance(scicat_dataset.sampleId, list)
-    assert sorted(scicat_dataset.sampleId) == ['sample-pid-1', 'sample-pid-2']
+    assert isinstance(scicat_dataset.sampleIds, list)
+    assert sorted(scicat_dataset.sampleIds) == ['sample-pid-1', 'sample-pid-2']
 
 
 def test_create_scicat_dataset_instance_with_sample_pid_list_merged(
@@ -207,8 +208,8 @@ def test_create_scicat_dataset_instance_with_sample_pid_list_merged(
         **example_variable_map,
         'sample_pid': MetadataVariableValueSpec(value='hardcoded-sample-pid'),
     }
-    example_schema.schema['sampleId'] = MetadataItemConfig(
-        machine_name='sampleId',
+    example_schema.schema['sampleIds'] = MetadataItemConfig(
+        machine_name='sampleIds',
         field_type='high_level',
         value='<sample_pid>',
         type='string',
@@ -224,8 +225,8 @@ def test_create_scicat_dataset_instance_with_sample_pid_list_merged(
     # Should not fail anything
     assert not fake_logger._warning_list
     # Check some of the fields
-    assert isinstance(scicat_dataset.sampleId, list)
-    assert sorted(scicat_dataset.sampleId) == [
+    assert isinstance(scicat_dataset.sampleIds, list)
+    assert sorted(scicat_dataset.sampleIds) == [
         'hardcoded-sample-pid',
         'sample-pid-1',
         'sample-pid-2',
@@ -243,8 +244,8 @@ def test_create_scicat_dataset_instance_with_sample_pid_list_merge_unique(
             value=['hardcoded-sample-pid', 'sample-pid-1']
         ),
     }
-    example_schema.schema['sampleId'] = MetadataItemConfig(
-        machine_name='sampleId',
+    example_schema.schema['sampleIds'] = MetadataItemConfig(
+        machine_name='sampleIds',
         field_type='high_level',
         value='<sample_pid>',
         type='list',
@@ -260,12 +261,51 @@ def test_create_scicat_dataset_instance_with_sample_pid_list_merge_unique(
     # Should not fail anything
     assert not fake_logger._warning_list
     # Check some of the fields
-    assert isinstance(scicat_dataset.sampleId, list)
-    assert sorted(scicat_dataset.sampleId) == [
+    assert isinstance(scicat_dataset.sampleIds, list)
+    assert sorted(scicat_dataset.sampleIds) == [
         'hardcoded-sample-pid',
         'sample-pid-1',
         'sample-pid-2',
     ]
+
+
+def test_create_scicat_dataset_instance_single_sample_id_sent_as_list(
+    example_schema: MetadataSchema,
+    example_variable_map: dict[str, MetadataVariableValueSpec],
+    fake_logger,
+) -> None:
+    example_schema.schema['sampleIds'] = MetadataItemConfig(
+        machine_name='sampleIds',
+        field_type='high_level',
+        value='<sample_pid>',
+        type='string',
+    )
+    scicat_dataset = create_scicat_dataset_instance(
+        metadata_schema=example_schema.schema,
+        variable_map={
+            **example_variable_map,
+            'sample_pid': MetadataVariableValueSpec(value='sample-pid-1'),
+        },
+        data_file_list=[],
+        config=DatasetOptions(),
+        logger=fake_logger,
+    )
+    assert scicat_dataset_to_dict(scicat_dataset)['sampleIds'] == ['sample-pid-1']
+
+
+def test_create_scicat_dataset_instance_without_samples(
+    example_schema: MetadataSchema,
+    example_variable_map: dict[str, MetadataVariableValueSpec],
+    fake_logger,
+) -> None:
+    scicat_dataset = create_scicat_dataset_instance(
+        metadata_schema=example_schema.schema,
+        variable_map=example_variable_map,
+        data_file_list=[],
+        config=DatasetOptions(),
+        logger=fake_logger,
+    )
+    assert 'sampleIds' not in scicat_dataset_to_dict(scicat_dataset)
 
 
 def test_create_scicat_dataset_instance_failure_okay(
