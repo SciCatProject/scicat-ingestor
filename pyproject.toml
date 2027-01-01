@@ -63,7 +63,7 @@ docs = [
 # will get updated with these dependencies but not the `default` ones.
 app = [
   "confluent-kafka==2.14.2",
-  "ess-streaming-data-types==0.27.0",
+  "ess-streaming-data-types==0.28.0",
   "graypy==2.1.0",
   "h5py==3.16.0",
   "kafka-python==3.0.0",
