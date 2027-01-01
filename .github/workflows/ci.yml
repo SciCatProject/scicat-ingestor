@@ -20,7 +20,7 @@ jobs:
           cache: true
           environments: lint
       - run: pixi run lint
-      - uses: pre-commit-ci/lite-action@v1.1.0
+      - uses: pre-commit-ci/lite-action@v1.2.0
         if: always()
         with:
           msg: Apply automatic formatting
